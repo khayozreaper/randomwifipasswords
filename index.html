@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device String Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 1px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #6e8efb;
+            outline: none;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #6e8efb;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            text-align: left;
+        }
+        
+        .info-box p {
+            margin: 8px 0;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .generated-string {
+            background: #eee;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 18px;
+            border: 1px dashed #999;
+        }
+        
+        .button {
+            background: #6e8efb;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin: 10px 5px;
+            display: inline-block;
+        }
+        
+        .button:hover {
+            background: #5a7dfa;
+        }
+        
+        .button.copy {
+            background: #28a745;
+        }
+        
+        .button.copy:hover {
+            background: #218838;
+        }
+        
+        .button.copy.copied {
+            background: #17a2b8;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .footer {
+            margin-top: 25px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Device String Generator</h1>
+        
+        <div class="input-group">
+            <label for="userCode">Enter 3-digit Code:</label>
+            <input type="text" id="userCode" maxlength="3" placeholder="e.g., 1001" autofocus>
+        </div>
+        
+        <div class="info-box">
+            <p><strong>Format:</strong> Date(2) + Month(3) + Year(4) + Time(2) + "ten" + "Bt" + Battery% + "Up" + Your Code(3)</p>
+            <p><strong>Example:</strong> 19AuG202521tenBt55Up1001</p>
+        </div>
+        
+        <div id="resultSection" class="hidden">
+            <p>Generated String:</p>
+            <div id="generatedString" class="generated-string"></div>
+            <button id="copyButton" class="button copy">Copy to Clipboard</button>
+        </div>
+        
+        <div class="footer">
+            <p>This tool works on Android browsers. Just enter your code and copy the result.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userCodeInput = document.getElementById('userCode');
+            const generatedStringElement = document.getElementById('generatedString');
+            const resultSection = document.getElementById('resultSection');
+            const copyButton = document.getElementById('copyButton');
+            
+            // Function to get current date components
+            function getDateComponents() {
+                const now = new Date();
+                const date = now.getDate().toString().padStart(2, '0');
+                
+                // Format month as 3 letters with first and last uppercase
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const month = months[now.getMonth()];
+                
+                const year = now.getFullYear().toString();
+                
+                // Get time in 24-hour format (HHmm)
+                const hours = now.getHours().toString().padStart(2, '0');
+                const minutes = now.getMinutes().toString().padStart(2, '0');
+                const time = hours + minutes;
+                
+                return { date, month, year, time };
+            }
+            
+            // Function to get battery information
+            function getBatteryInfo() {
+                // For demonstration, using a random value between 50-99
+                // In a real implementation, you would use the Battery Status API
+                const batteryLevel = Math.floor(Math.random() * 50) + 50;
+                return batteryLevel.toString();
+            }
+            
+            // Function to generate the final string
+            function generateString(userCode) {
+                const { date, month, year, time } = getDateComponents();
+                const batteryLevel = getBatteryInfo();
+                
+                // Format: Date + Month + Year + Time + "ten" + "Bt" + Battery% + "Up" + User Code
+                return `${date}${month}${year}${time}tenBt${batteryLevel}Up${userCode}`;
+            }
+            
+            // Event listener for input changes
+            userCodeInput.addEventListener('input', function() {
+                const userCode = userCodeInput.value;
+                
+                if (userCode.length === 3) {
+                    const resultString = generateString(userCode);
+                    generatedStringElement.textContent = resultString;
+                    resultSection.classList.remove('hidden');
+                } else {
+                    resultSection.classList.add('hidden');
+                }
+            });
+            
+            // Copy to clipboard functionality
+            copyButton.addEventListener('click', function() {
+                const textToCopy = generatedStringElement.textContent;
+                
+                navigator.clipboard.writeText(textToCopy).then(function() {
+                    // Success feedback
+                    copyButton.textContent = 'Copied!';
+                    copyButton.classList.add('copied');
+                    
+                    // Reset button after 2 seconds
+                    setTimeout(function() {
+                        copyButton.textContent = 'Copy to Clipboard';
+                        copyButton.classList.remove('copied');
+                    }, 2000);
+                }).catch(function(err) {
+                    console.error('Failed to copy: ', err);
+                    alert('Failed to copy text. Please try again.');
+                });
+            });
+            
+            // Initialize with a sample if needed
+            userCodeInput.value = '001';
+            userCodeInput.dispatchEvent(new Event('input'));
+        });
+    </script>
+</body>
+</html>
